@@ -3,14 +3,12 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
   <modelVersion>4.0.0</modelVersion>
-
-  <groupId>com.company</groupId>
-  <artifactId>marche-centrale-automation</artifactId>
+  <groupId>com.appscrip.automationframework</groupId>
+  <artifactId>appscrip</artifactId>
   <version>1.0.0</version>
   <packaging>jar</packaging>
-  <name>Marche Centrale — Enterprise Automation Framework</name>
+  <name>Base Ai Automation Framework</name>
 
   <properties>
     <maven.compiler.source>17</maven.compiler.source>
@@ -239,7 +237,5 @@
         <threads>6</threads>
       </properties>
     </profile>
-
   </profiles>
-
 </project>
