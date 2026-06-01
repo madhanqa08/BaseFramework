@@ -1,2 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd"><suite name="All Test Suite"><test verbose="2" preserve-order="true" name="D:/Appscrip Projects/Base Framework/src/test/resources/suites/regression"><classes/></test></suite>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Regression Suite">
+
+    <test name="Regression Tests">
+        <classes>
+            <class name="com.company.tests.tests.smoke.LoginTest"/>
+        </classes>
+    </test>
+
+</suite>
