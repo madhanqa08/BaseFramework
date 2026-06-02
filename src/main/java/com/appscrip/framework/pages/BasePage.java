@@ -1,4 +1,6 @@
 package com.appscrip.framework.pages;
 
-public class BasePage {
+public class BasePage
+{
+    // write
 }

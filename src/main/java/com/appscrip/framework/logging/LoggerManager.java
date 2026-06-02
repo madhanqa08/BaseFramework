@@ -8,7 +8,6 @@ public class LoggerManager
     {
         // Prevent object creation
     }
-
     public static Logger getLogger(Class<?> clazz)
     {
         return LogManager.getLogger(clazz);
