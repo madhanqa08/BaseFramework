@@ -20,6 +20,13 @@ public class ConfigManager
 
     public static String get(String key)
     {
-        return properties.getProperty(key);
+
+        String value = properties.getProperty(key);
+
+        if (value == null)
+        {
+            value = System.getenv(key);
+        }
+        return value;
     }
 }

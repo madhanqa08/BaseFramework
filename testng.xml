@@ -3,8 +3,8 @@
 <suite name="Regression Suite">
 
     <listeners>
+        <listener class-name="com.company.tests.listeners.RetryListener"/>
         <listener class-name="com.company.tests.listeners.TestListener"/>
-        <listener class-name="com.company.tests.listeners.RetryAnalyzer"/>
     </listeners>
 
     <test name="Regression Tests">

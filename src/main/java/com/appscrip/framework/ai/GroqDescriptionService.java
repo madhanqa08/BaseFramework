@@ -19,7 +19,7 @@ public class GroqDescriptionService
     public GroqDescriptionService(String websiteName)
     {
         this.websiteName = websiteName;
-        this.apiKey = requireKey("GROQ_API_KEY");
+        this.apiKey = requireKey();
     }
     public String generateDescription(String testCaseId,
                                       String module,
@@ -27,7 +27,8 @@ public class GroqDescriptionService
                                       String expectedResult,
                                       String priority,
                                       String label,
-                                      String actualError) {
+                                      String actualError)
+    {
         String prompt = buildPrompt(testCaseId, module, title, expectedResult, priority, label, actualError);
 
         try {
@@ -51,10 +52,10 @@ public class GroqDescriptionService
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (response.statusCode() != 200) {
+            if (response.statusCode() != 200)
+            {
                 throw new RuntimeException("Groq API failed: " + response.statusCode() + " - " + response.body());
             }
-
             JsonNode root = objectMapper.readTree(response.body());
             JsonNode contentNode = root.path("choices").path(0).path("message").path("content");
 
@@ -69,11 +70,18 @@ public class GroqDescriptionService
         }
     }
 
-    private String requireKey(String keyName)
+    private String requireKey()
     {
-        String key = SecretReader.get(keyName);
-        if (key == null || key.isBlank()) {
-            throw new IllegalStateException(keyName + " is missing in secret.properties");
+        String key = SecretReader.get("GROQ_API_KEY");
+
+        if (key == null || key.isBlank())
+        {
+            key = System.getenv("GROQ_API_KEY");
+        }
+
+        if (key == null || key.isBlank())
+        {
+            throw new IllegalStateException("GROQ_API_KEY is missing");
         }
         return key.trim();
     }
