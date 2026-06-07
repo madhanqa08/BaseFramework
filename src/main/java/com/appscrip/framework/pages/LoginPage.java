@@ -15,7 +15,6 @@ public class LoginPage
 
     public void load_url(String url)
     {
-        System.out.println("Page Object Model is Printing");
         driver.get(url);
     }
     public boolean isprofilepresent()
@@ -32,6 +31,4 @@ public class LoginPage
         driver.findElement(profile_icon).click();
         return this;
     }
-
-
 }

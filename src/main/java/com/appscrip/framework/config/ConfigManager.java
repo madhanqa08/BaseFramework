@@ -29,4 +29,34 @@ public class ConfigManager
         }
         return value;
     }
+
+    public static boolean getBoolean(String key)
+    {
+        String value = properties.getProperty(key);
+
+        if (value == null)
+        {
+            value = System.getenv(key);
+        }
+        if (value == null)
+        {
+            throw new RuntimeException("Missing configuration: " + key);
+        }
+        return Boolean.parseBoolean(value.trim());
+    }
+
+    public static int getInt(String key)
+    {
+        String value = properties.getProperty(key);
+
+        if (value == null)
+        {
+            value = System.getenv(key);
+        }
+        if (value == null)
+        {
+            throw new RuntimeException("Missing configuration: " + key);
+        }
+        return Integer.parseInt(value.trim());
+    }
 }

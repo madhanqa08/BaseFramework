@@ -21,15 +21,15 @@ public class GroqDescriptionService
         this.websiteName = websiteName;
         this.apiKey = requireKey();
     }
-    public String generateDescription(String testCaseId,
+    public String generateDescription(
                                       String module,
                                       String title,
                                       String expectedResult,
-                                      String priority,
-                                      String label,
+
                                       String actualError)
     {
-        String prompt = buildPrompt(testCaseId, module, title, expectedResult, priority, label, actualError);
+
+        String prompt = buildPrompt(module, title, expectedResult, actualError);
 
         try {
             String body = """
@@ -86,100 +86,52 @@ public class GroqDescriptionService
         return key.trim();
     }
 
-    private String buildPrompt(String testCaseId,
+    private String buildPrompt(
                                String module,
                                String title,
                                String expectedResult,
-                               String priority,
-                               String label,
-                               String actualError) {
+                               String actualError)
+    {
         return """
-                You are a senior QA automation engineer.
+            You are a senior QA engineer.
 
-                Analyze the failed automation test case and actual console error.
+            Analyze the failed test and generate ONE bug report based only on the visible issue.
 
-                Generate ONE accurate bug report based ONLY on the real visible issue.
+            Output:
+            Website || Module || Description || Expected Result
 
-                Output format:
-                Website || Module || Description || Expected Result
+            Rules:
+            - Website = %s
+            - Module must be lowercase
+            - Description and Expected Result must use simple end-user language and third-person style
+            - Do not mention automation, technical errors, stack traces, Selenium, locators, exceptions, DOM, XPath, CSS selectors, WebDriver, or execution details
+            - Describe only the visible UI/business issue
+            - Keep Website || Module || Description within 255 characters
+            - Expected Result has no length limit
+            - Expected Result must start with:
+              "Expected Result : The user should...",
+              "Expected Result : The page should...",
+              or
+              "Expected Result : The system should..."
+            - Output one line only
+            - No markdown or bullets
 
-                Important Requirement:
-                - The output format was previously:
-                  Website || Module || Description
-                - Now the format is changed to:
-                  Website || Module || Description || Expected Result
-                - The 255 character limit applies ONLY to:
-                  Website || Module || Description
-                - Expected Result does NOT have a character limit and can be longer if required
-                - Expected Result is separated after:
-                  ||
-                - Expected Result MUST always start with:
-                  "Expected Result : "
+            Module:
+            %s
 
-                Example:
-                Marche Centrale || sign up || The Sign Up button is enabled when the Terms and Conditions checkbox is unchecked. || Expected Result : The system should keep the Sign Up button disabled when the Terms and Conditions checkbox is unchecked.
+            Test Title:
+            %s
 
-                Rules:
-                - Website must be: %s
-                - Module should be lowercase
-                - Description must be strict third-person format
-                - Expected Result must also be strict third-person format
-                - Description and Expected Result must sound like real manual tester bug report statements
-                - Use simple business/user language only
-                - Never mention technical terms or automation terms
-                - Never mention stale element, timeout, exception, locator, selenium, stack trace, reference error, click intercepted, DOM, xpath, CSS selector, or webdriver
-                - Never use phrases like:
-                  "when attempting"
-                  "during the process"
-                  "does not respond properly"
-                  "preventing the user"
-                - Never mention automation execution details
-                - Describe only visible UI or business issue
-                - Keep Description short, direct, natural, and professional
-                - Description must stay within the 255 character limit together with:
-                  Website || Module || Description
-                - Expected Result can be longer and has no strict limit
-                - Expected Result must strongly describe what should happen from end-user perspective
-                - Expected Result must start exactly with:
-                  "Expected Result : "
-                - After "Expected Result : " the sentence must begin with:
-                  "The user should be able to"
-                  or
-                  "The page should"
-                  or
-                  "The system should"
-                - Do not mention Test Case ID
-                - Do not add markdown or bullets
-                - Output must contain ONLY one line
+            Expected Result:
+            %s
 
-                Test Case ID:
-                %s
-
-                Module:
-                %s
-
-                Test Title:
-                %s
-
-                Expected Result:
-                %s
-
-                Priority:
-                %s
-
-                Label:
-                %s
-
-                Actual Failure Log:
-                %s
-                """.formatted(
+            Failure Log:
+            %s
+            """.formatted(
                 websiteName,
-                testCaseId,
                 module,
                 title,
                 expectedResult,
-                priority,
-                label,
                 actualError
         );
     }
