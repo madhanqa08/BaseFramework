@@ -81,8 +81,7 @@ public class PlaneIssueService
                         request,
                         HttpResponse.BodyHandlers.ofString());
 
-        System.out.println("Plane Response Code : " + response.statusCode());
-        System.out.println("Plane Response Body : " + response.body());
+        System.out.println("Plane Response Code : " + response.statusCode()+"✅");
 
         if (response.statusCode() != 201) {
 

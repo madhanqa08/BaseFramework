@@ -1,5 +1,8 @@
 package com.appscrip.framework.ai;
+import com.appscrip.framework.config.ConfigManager;
 import com.appscrip.framework.config.SecretReader;
+import com.appscrip.framework.ocrextract.TesseractOCR;
+import com.appscrip.framework.validators.OcrExtract;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -16,6 +19,7 @@ public class GroqDescriptionService
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String websiteName;
     private final String apiKey;
+    public String ocr;
     public GroqDescriptionService(String websiteName)
     {
         this.websiteName = websiteName;
@@ -25,11 +29,17 @@ public class GroqDescriptionService
                                       String module,
                                       String title,
                                       String expectedResult,
-
-                                      String actualError)
+                                      String actualError,String path)
     {
 
-        String prompt = buildPrompt(module, title, expectedResult, actualError);
+
+        if(ConfigManager.getBoolean("test.ocr.run.tesseract"))
+        {
+            OcrExtract ocrExtract = new OcrExtract();
+            String ocrText = TesseractOCR.extractText("reports/"+path);
+            ocr = ocrExtract.prepareOCRText(ocrText);
+        }
+        String prompt = buildPrompt(module, title, expectedResult, actualError,ocr);
 
         try {
             String body = """
@@ -86,53 +96,62 @@ public class GroqDescriptionService
         return key.trim();
     }
 
-    private String buildPrompt(
-                               String module,
-                               String title,
-                               String expectedResult,
-                               String actualError)
+    private String buildPrompt(String module, String title,
+            String expectedResult,
+            String actualError,
+            String ocrText)
     {
+
         return """
-            You are a senior QA engineer.
+        You are a senior QA engineer.
 
-            Analyze the failed test and generate ONE bug report based only on the visible issue.
+        Analyze the failed test and generate ONE bug report based only on the visible issue.
 
-            Output:
-            Website || Module || Description || Expected Result
+        Output:
+        Website || Module || Description || Expected Result
 
-            Rules:
-            - Website = %s
-            - Module must be lowercase
-            - Description and Expected Result must use simple end-user language and third-person style
-            - Do not mention automation, technical errors, stack traces, Selenium, locators, exceptions, DOM, XPath, CSS selectors, WebDriver, or execution details
-            - Describe only the visible UI/business issue
-            - Keep Website || Module || Description within 255 characters
-            - Expected Result has no length limit
-            - Expected Result must start with:
-              "Expected Result : The user should...",
-              "Expected Result : The page should...",
-              or
-              "Expected Result : The system should..."
-            - Output one line only
-            - No markdown or bullets
+        Rules:
+        - Website = %s
+        - Module must be lowercase
+        - Use simple end-user language and third-person style
+        - Never mention technical errors, automation details, Selenium, exceptions, stack traces, locators, DOM, XPath, CSS selectors, or WebDriver
+        - Describe only the visible UI or business issue
+        - Keep Website || Module || Description within 255 characters
+        - Expected Result has no length limit
+        - Expected Result must start with:
+          "Expected Result : The user should...",
+          "Expected Result : The page should...",
+          or
+          "Expected Result : The system should..."
+        - OCR text is optional and may be empty
+        - OCR text is only a reference and must NOT be treated as the main source
+        - Prefer Test Title, Expected Result, and Failure Log over OCR text
+        - Use OCR text only when it clearly matches the failure context
+        - Ignore unrelated or suspicious OCR text
+        - Output one line only
+        - No markdown or bullets
 
-            Module:
-            %s
+        Module:
+        %s
 
-            Test Title:
-            %s
+        Test Title:
+        %s
 
-            Expected Result:
-            %s
+        Expected Result:
+        %s
 
-            Failure Log:
-            %s
-            """.formatted(
+        Failure Log:
+        %s
+
+        OCR Text:
+        %s
+        """.formatted(
                 websiteName,
                 module,
                 title,
                 expectedResult,
-                actualError
+                actualError,
+                ocrText
         );
     }
 
