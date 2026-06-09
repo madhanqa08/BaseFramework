@@ -9,7 +9,6 @@ target/
 .idea/jarRepositories.xml
 .idea/compiler.xml
 .idea/libraries/
-src/main/resources/secret.properties
 *.iws
 *.iml
 *.ipr

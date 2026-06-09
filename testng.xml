@@ -9,7 +9,7 @@
 
     <test name="Regression Tests">
         <classes>
-            <class name="com.company.tests.tests.smoke.LoginTest"/>
+            <class name="com.company.tests.tests.unit.smoke.LoginTest"/>
         </classes>
     </test>
 </suite>
